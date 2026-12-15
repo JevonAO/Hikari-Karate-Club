@@ -1,0 +1,1361 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Absensi Atlet QR - HIKARI KARATE CLUB</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              hikari: {
+                pink: "#EC4899",
+                magenta: "#DB2777",
+                soft: "#FDF2F8",
+                dark: "#0F172A",
+                charcoal: "#1E293B",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <!-- FontAwesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- QRCode Generator Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- HTML5 QRCode Scanner Library -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  </head>
+  <body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+    <!-- Header / Navbar -->
+    <header class="bg-hikari-dark text-white shadow-lg sticky top-0 z-40 border-b border-hikari-pink/30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+          <div class="rounded-full overflow-hidden w-11 h-11 flex items-center justify-center shadow-md bg-black border-2 border-hikari-pink shrink-0">
+            <img
+              src="hikari.jpeg"
+              alt="Logo Hikari Karate Club"
+              class="w-full h-full object-cover"
+              onerror="this.src='https://placehold.co/100x100/0F172A/EC4899?text=HIKARI'"
+            />
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-wider text-white leading-tight">
+              HIKARI <span class="text-hikari-pink">KARATE CLUB</span>
+            </h1>
+            <p class="text-xs text-slate-300">
+              Sistem Absensi QR & Manajemen Atlet
+            </p>
+          </div>
+        </div>
+        <div
+          id="clock"
+          class="text-xs sm:text-sm font-semibold bg-hikari-charcoal px-3 py-1.5 rounded-lg border border-slate-700 text-pink-300 hidden sm:block"
+        ></div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-grow w-full">
+      <!-- Tab Navigation -->
+      <div class="flex border-b border-slate-300 mb-6 space-x-2 sm:space-x-4 overflow-x-auto">
+        <button
+          onclick="switchTab('absensi')"
+          id="tab-absensi"
+          class="tab-btn py-2.5 px-4 font-bold border-b-2 border-hikari-pink text-hikari-magenta flex items-center gap-2 whitespace-nowrap cursor-pointer transition"
+        >
+          <i class="fa-solid fa-clipboard-user"></i> Absensi Latihan
+        </button>
+        <button
+          onclick="switchTab('atlet')"
+          id="tab-atlet"
+          class="tab-btn py-2.5 px-4 font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 whitespace-nowrap cursor-pointer transition"
+        >
+          <i class="fa-solid fa-users"></i> Data Atlet & Kartu QR
+        </button>
+        <button
+          onclick="switchTab('rekap')"
+          id="tab-rekap"
+          class="tab-btn py-2.5 px-4 font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 whitespace-nowrap cursor-pointer transition"
+        >
+          <i class="fa-solid fa-chart-line"></i> Rekap & UKT
+        </button>
+      </div>
+
+      <!-- TAB 1: ABSENSI LATIHAN -->
+      <section id="content-absensi" class="tab-content">
+        <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 mb-6">
+          <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6 pb-5 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Form Absensi Latihan</h2>
+              <p class="text-sm text-slate-500">Pilih tanggal, materi sesi, lalu scan Kartu QR atlet atau isi manual.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full lg:w-auto">
+              <div class="flex flex-col">
+                <label for="tglAbsensi" class="text-xs font-semibold text-slate-600 mb-1">Tanggal Latihan</label>
+                <input
+                  type="date"
+                  id="tglAbsensi"
+                  class="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-hikari-pink focus:border-hikari-pink focus:outline-none"
+                />
+              </div>
+              <div class="flex flex-col">
+                <label for="materiLatihan" class="text-xs font-semibold text-slate-600 mb-1">Materi Latihan</label>
+                <select
+                  id="materiLatihan"
+                  class="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-hikari-pink focus:border-hikari-pink focus:outline-none bg-white"
+                >
+                  <option value="Kihon">Kihon (Dasar)</option>
+                  <option value="Kata">Kata (Jurus)</option>
+                  <option value="Kumite">Kumite (Tanding)</option>
+                  <option value="Fisik & Gabungan">Fisik & Gabungan</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Catatan Sesi & Tombol Aksi Cepat (Scan QR + Semua Hadir) -->
+          <div class="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3 mb-5">
+            <input
+              type="text"
+              id="catatanLatihan"
+              placeholder="Catatan sesi (opsional), misal: Persiapan Kejurnas / Latihan fisik intensif..."
+              class="flex-grow border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-hikari-pink focus:outline-none"
+            />
+            <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="bukaScannerQR()"
+                class="bg-hikari-dark hover:bg-black text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-lg transition cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap shadow-sm border border-hikari-pink/40"
+              >
+                <i class="fa-solid fa-qrcode text-hikari-pink"></i> Scan QR Atlet
+              </button>
+              <button
+                type="button"
+                onclick="tandaiSemuaHadir()"
+                class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-lg transition cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap border border-slate-200"
+              >
+                <i class="fa-solid fa-check-double text-emerald-600"></i> Tandai Semua Hadir
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabel Absensi -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 text-slate-700 uppercase text-xs font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3.5">Nama Atlet</th>
+                  <th class="p-3.5">Sabuk</th>
+                  <th class="p-3.5">Kategori</th>
+                  <th class="p-3.5 text-center">Status Kehadiran</th>
+                </tr>
+              </thead>
+              <tbody id="listAbsensi" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+
+          <div class="mt-6 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <p id="statusSesiInfo" class="text-xs text-slate-500 italic"></p>
+            <button
+              onclick="simpanAbsensi()"
+              class="w-full sm:w-auto bg-hikari-magenta hover:bg-pink-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <i class="fa-solid fa-floppy-disk"></i> Simpan Absensi
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DATA ATLET & KARTU QR -->
+      <section id="content-atlet" class="tab-content hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Form Tambah / Edit Atlet -->
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 h-fit">
+            <h2 id="formAtletTitle" class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-user-plus text-hikari-pink"></i> Tambah Atlet Baru
+            </h2>
+            <form id="formAtlet" onsubmit="simpanAtlet(event)" class="space-y-4">
+              <input type="hidden" id="editAtletId" value="" />
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Nama Lengkap</label>
+                <input
+                  type="text"
+                  id="namaAtlet"
+                  required
+                  placeholder="Contoh: Budi Santoso"
+                  class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-hikari-pink focus:outline-none"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Tingkat Sabuk</label>
+                <select
+                  id="sabukAtlet"
+                  required
+                  class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-hikari-pink focus:outline-none bg-white"
+                >
+                  <option value="Putih (Kyu 10)">Putih (Kyu 10)</option>
+                  <option value="Kuning (Kyu 8-7)">Kuning (Kyu 8-7)</option>
+                  <option value="Hijau (Kyu 6-5)">Hijau (Kyu 6-5)</option>
+                  <option value="Biru (Kyu 4-3)">Biru (Kyu 4-3)</option>
+                  <option value="Cokelat (Kyu 2-1)">Cokelat (Kyu 2-1)</option>
+                  <option value="Hitam (Dan 1+)">Hitam (Dan 1+)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Kategori Spesialisasi</label>
+                <select
+                  id="kategoriAtlet"
+                  required
+                  class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-hikari-pink focus:outline-none bg-white"
+                >
+                  <option value="Kata">Kata</option>
+                  <option value="Kumite">Kumite</option>
+                  <option value="Kata & Kumite">Kata & Kumite</option>
+                </select>
+              </div>
+
+              <div class="flex gap-2 pt-1">
+                <button
+                  type="submit"
+                  id="btnSubmitAtlet"
+                  class="flex-grow bg-hikari-dark hover:bg-black text-white font-bold py-2.5 rounded-xl transition shadow cursor-pointer"
+                >
+                  Tambah Atlet
+                </button>
+                <button
+                  type="button"
+                  id="btnBatalEdit"
+                  onclick="resetFormAtlet()"
+                  class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer"
+                >
+                  Batal
+                </button>
+              </div>
+            </form>
+
+            <!-- Import Atlet CSV -->
+            <div class="mt-6 pt-5 border-t border-slate-200">
+              <p class="text-xs font-semibold text-slate-600 mb-2">Import Massal dari CSV</p>
+              <label class="w-full text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold px-3 py-2.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-2">
+                <i class="fa-solid fa-file-import text-hikari-magenta"></i> Import data_atlet.csv
+                <input type="file" id="importAtletCSVFile" accept=".csv" onchange="importAtletCSV(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Tabel Data Atlet -->
+          <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+              <div class="flex items-center gap-2.5">
+                <h2 class="text-lg font-bold text-slate-900">Daftar Atlet Terdaftar</h2>
+                <span
+                  id="totalAtletBadge"
+                  class="bg-hikari-soft text-hikari-magenta text-xs font-bold px-2.5 py-1 rounded-full border border-pink-200"
+                  >0 Atlet</span
+                >
+              </div>
+              <div class="relative w-full sm:w-64">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input
+                  type="text"
+                  id="searchAtlet"
+                  oninput="renderDaftarAtlet()"
+                  placeholder="Cari nama atau sabuk..."
+                  class="w-full pl-8 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-hikari-pink focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-700 uppercase text-xs font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="p-3.5">Nama</th>
+                    <th class="p-3.5">Sabuk</th>
+                    <th class="p-3.5">Kategori</th>
+                    <th class="p-3.5 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="listAtlet" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: REKAP KEHADIRAN & UKT -->
+      <section id="content-rekap" class="tab-content hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Rekapitulasi Kehadiran & Kelayakan UKT</h2>
+              <p class="text-sm text-slate-500">Syarat minimal kelayakan UKT adalah kehadiran &ge; 75%.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+              <input
+                type="month"
+                id="filterBulan"
+                onchange="renderRekap()"
+                title="Filter Bulan (Kosongkan untuk semua waktu)"
+                class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs sm:text-sm focus:ring-2 focus:ring-hikari-pink focus:outline-none"
+              />
+              <button
+                onclick="exportCSV()"
+                class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-file-csv"></i> Export Rekap CSV
+              </button>
+              <button
+                onclick="exportLogCSV()"
+                class="text-xs bg-teal-600 hover:bg-teal-700 text-white font-semibold px-3 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-table"></i> Export Log CSV
+              </button>
+              <button
+                onclick="backupJSON()"
+                class="text-xs bg-slate-800 hover:bg-black text-white font-semibold px-3 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-download"></i> Backup
+              </button>
+              <label class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold px-3 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-upload"></i> Restore
+                <input type="file" id="restoreFile" accept=".json" onchange="restoreJSON(event)" class="hidden" />
+              </label>
+              <button
+                onclick="bukaModalPinReset()"
+                class="text-xs bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold px-3 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-lock"></i> Reset DB
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 text-slate-700 uppercase text-xs font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3.5">Nama Atlet</th>
+                  <th class="p-3.5 text-center">Hadir</th>
+                  <th class="p-3.5 text-center">Izin</th>
+                  <th class="p-3.5 text-center">Sakit</th>
+                  <th class="p-3.5 text-center">Alpa</th>
+                  <th class="p-3.5 text-center">Persentase</th>
+                  <th class="p-3.5 text-center">Status UKT</th>
+                </tr>
+              </thead>
+              <tbody id="listRekap" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Riwayat Sesi Latihan -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-hikari-pink"></i> Riwayat Sesi Latihan Tersimpan
+          </h3>
+          <div id="listRiwayatSesi" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
+      <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+        &copy; 2026 <span class="font-bold text-hikari-magenta">HIKARI KARATE CLUB</span>. All Rights Reserved.
+      </div>
+    </footer>
+
+    <!-- MODAL KARTU QR ATLET -->
+    <div
+      id="modalKartuQR"
+      class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4"
+    >
+      <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden">
+        <!-- Header Kartu -->
+        <div class="bg-hikari-dark text-white p-4 text-center border-b-4 border-hikari-pink relative">
+          <button
+            onclick="closeModal('modalKartuQR')"
+            class="absolute right-3 top-3 text-slate-400 hover:text-white cursor-pointer"
+          >
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+          <p class="text-[10px] tracking-widest uppercase text-hikari-pink font-bold">Kartu Absensi Resmi</p>
+          <h3 class="text-base font-extrabold tracking-wider">HIKARI KARATE CLUB</h3>
+        </div>
+
+        <!-- Body Kartu -->
+        <div class="p-6 flex flex-col items-center text-center">
+          <div
+            id="qrCodeBox"
+            class="p-3 bg-white border-2 border-slate-200 rounded-xl shadow-inner mb-4 flex items-center justify-center"
+          ></div>
+          <h4 id="qrNamaAtlet" class="text-lg font-bold text-slate-900"></h4>
+          <p id="qrDetailAtlet" class="text-xs text-slate-500 mb-1"></p>
+          <span id="qrKodeAtlet" class="text-[11px] font-mono bg-hikari-soft text-hikari-magenta px-2.5 py-0.5 rounded-full border border-pink-200 mb-5"></span>
+
+          <div class="flex gap-2 w-full">
+            <button
+              onclick="downloadKartuQR()"
+              class="flex-1 bg-hikari-magenta hover:bg-pink-700 text-white font-bold py-2.5 px-4 rounded-xl transition shadow cursor-pointer flex items-center justify-center gap-2 text-sm"
+            >
+              <i class="fa-solid fa-download"></i> Unduh Kartu (PNG)
+            </button>
+            <button
+              onclick="closeModal('modalKartuQR')"
+              class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 px-4 rounded-xl transition cursor-pointer text-sm"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL SCANNER QR (PELATIH SCAN ATLET) -->
+    <div
+      id="modalScanner"
+      class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4"
+    >
+      <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+        <div class="bg-hikari-dark text-white px-5 py-4 flex justify-between items-center border-b border-hikari-pink/40">
+          <div class="flex items-center gap-2.5">
+            <i class="fa-solid fa-qrcode text-hikari-pink text-lg"></i>
+            <div>
+              <h3 class="font-bold text-sm sm:text-base leading-tight">Scanner Absensi QR</h3>
+              <p id="scannerDateBadge" class="text-[11px] text-slate-300"></p>
+            </div>
+          </div>
+          <button
+            onclick="tutupScannerQR()"
+            class="text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <!-- Area Kamera -->
+          <div id="qrReader" class="w-full rounded-xl overflow-hidden bg-slate-900 min-h-[240px] flex items-center justify-center text-slate-400 text-xs"></div>
+
+          <!-- Feedback Scan -->
+          <div id="scanFeedback" class="hidden p-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5"></div>
+
+          <!-- Fallback Scan dari File Gambar (jika kamera diblokir / uji coba di PC) -->
+          <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-200">
+            <label class="flex-1 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold px-3 py-2.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-2">
+              <i class="fa-solid fa-image text-hikari-magenta"></i> Scan dari Gambar QR
+              <input type="file" id="qrImageInput" accept="image/*" onchange="scanDariGambar(event)" class="hidden" />
+            </label>
+            <button
+              onclick="tutupScannerQR()"
+              class="bg-hikari-dark hover:bg-black text-white font-semibold text-xs px-5 py-2.5 rounded-xl transition cursor-pointer"
+            >
+              Selesai Scan
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 text-center">
+            Arahkan kamera ke Kartu QR atlet. Status otomatis tersimpan sebagai <strong>Hadir</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL ALERT INFO -->
+    <div
+      id="modalAlert"
+      class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4"
+    >
+      <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center">
+        <div id="modalIcon" class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 text-xl"></div>
+        <h3 id="modalTitle" class="text-lg font-bold text-slate-900 mb-2">Pemberitahuan</h3>
+        <p id="modalMessage" class="text-sm text-slate-600 mb-6"></p>
+        <button
+          onclick="closeModal('modalAlert')"
+          class="w-full bg-hikari-dark hover:bg-black text-white font-semibold py-2.5 rounded-xl transition cursor-pointer"
+        >
+          Tutup
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI HAPUS -->
+    <div
+      id="modalConfirm"
+      class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4"
+    >
+      <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center">
+        <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4 text-xl">
+          <i class="fa-solid fa-trash-can"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 mb-2">Hapus Data Atlet?</h3>
+        <p id="confirmMessage" class="text-sm text-slate-600 mb-6"></p>
+        <div class="flex gap-3">
+          <button
+            onclick="closeModal('modalConfirm')"
+            class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl transition cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            id="btnConfirmDelete"
+            class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 rounded-xl transition cursor-pointer"
+          >
+            Ya, Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL PIN RESET DATABASE -->
+    <div
+      id="modalPin"
+      class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4"
+    >
+      <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center">
+        <div class="w-12 h-12 rounded-full bg-pink-100 text-hikari-magenta flex items-center justify-center mx-auto mb-4 text-xl">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 mb-1">Reset Database</h3>
+        <p class="text-xs text-slate-500 mb-4">Masukkan PIN Admin untuk mengembalikan data ke awal.</p>
+        <input
+          type="password"
+          id="inputPinAdmin"
+          placeholder="Masukkan PIN Admin"
+          class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-center tracking-widest text-sm mb-4 focus:ring-2 focus:ring-hikari-pink focus:outline-none"
+        />
+        <div class="flex gap-3">
+          <button
+            onclick="closeModal('modalPin')"
+            class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl transition cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            onclick="eksekusiResetDatabase()"
+            class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 rounded-xl transition cursor-pointer"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+      const ADMIN_PIN = "1234";
+      const QR_PREFIX = "HIKARI_ATLET:";
+
+      const defaultAtlet = [
+        { id: 1, nama: "Ahmad Rizky", sabuk: "Cokelat (Kyu 2-1)", kategori: "Kumite" },
+        { id: 2, nama: "Siti Rahma", sabuk: "Biru (Kyu 4-3)", kategori: "Kata" },
+        { id: 3, nama: "Daffa Pratama", sabuk: "Hijau (Kyu 6-5)", kategori: "Kata & Kumite" },
+        { id: 4, nama: "Nabila Putri", sabuk: "Kuning (Kyu 8-7)", kategori: "Kumite" },
+      ];
+
+      let currentQRAtlet = null;
+      let html5QrScanner = null;
+      let isScannerRunning = false;
+      let lastScanTracker = { code: "", time: 0 };
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function getLocalToday() {
+        return new Date().toLocaleDateString("en-CA");
+      }
+
+      function playBeep(success = true) {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = success ? "sine" : "sawtooth";
+          osc.frequency.setValueAtTime(success ? 880 : 240, ctx.currentTime);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + (success ? 0.14 : 0.25));
+        } catch {}
+      }
+
+      function showModal(title, message, isError = false) {
+        const modal = document.getElementById("modalAlert");
+        document.getElementById("modalTitle").innerText = title;
+        document.getElementById("modalMessage").innerText = message;
+        const icon = document.getElementById("modalIcon");
+
+        if (isError) {
+          icon.className = "w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4 text-xl";
+          icon.innerHTML = `<i class="fa-solid fa-circle-xmark"></i>`;
+        } else {
+          icon.className = "w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 text-xl";
+          icon.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+        }
+        modal.classList.remove("hidden");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.add("hidden");
+      }
+
+      function getAtletDB() {
+        const data = localStorage.getItem("hikari_atlet");
+        return data ? JSON.parse(data) : defaultAtlet;
+      }
+      function saveAtletDB(data) {
+        localStorage.setItem("hikari_atlet", JSON.stringify(data));
+      }
+      function getAbsensiDB() {
+        const data = localStorage.getItem("hikari_absensi");
+        return data ? JSON.parse(data) : [];
+      }
+      function saveAbsensiDB(data) {
+        localStorage.setItem("hikari_absensi", JSON.stringify(data));
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const tglInput = document.getElementById("tglAbsensi");
+        if (tglInput) {
+          tglInput.value = getLocalToday();
+          tglInput.addEventListener("change", renderAbsensiForm);
+        }
+
+        if (!localStorage.getItem("hikari_atlet")) {
+          saveAtletDB(defaultAtlet);
+        }
+
+        const updateClock = () => {
+          const now = new Date();
+          const clockEl = document.getElementById("clock");
+          if (clockEl) {
+            clockEl.innerText =
+              now.toLocaleDateString("id-ID", {
+                weekday: "long",
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+              }) +
+              " | " +
+              now.toLocaleTimeString("id-ID");
+          }
+        };
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        renderAll();
+      });
+
+      function switchTab(tabName) {
+        document.querySelectorAll(".tab-content").forEach((el) => el.classList.add("hidden"));
+        document.querySelectorAll(".tab-btn").forEach((el) => {
+          el.classList.remove("border-hikari-pink", "text-hikari-magenta", "font-bold");
+          el.classList.add("border-transparent", "text-slate-500", "font-medium");
+        });
+
+        document.getElementById(`content-${tabName}`).classList.remove("hidden");
+        const activeBtn = document.getElementById(`tab-${tabName}`);
+        activeBtn.classList.add("border-hikari-pink", "text-hikari-magenta", "font-bold");
+        activeBtn.classList.remove("border-transparent", "text-slate-500", "font-medium");
+
+        renderAll();
+      }
+
+      function renderAll() {
+        renderAbsensiForm();
+        renderDaftarAtlet();
+        renderRekap();
+      }
+
+      // ==========================================
+      // 1. ABSENSI LATIHAN & SCANNER QR (MODEL 1)
+      // ==========================================
+      function renderAbsensiForm() {
+        const atletList = getAtletDB();
+        const absensiDB = getAbsensiDB();
+        const tgl = document.getElementById("tglAbsensi").value;
+        const container = document.getElementById("listAbsensi");
+        const infoEl = document.getElementById("statusSesiInfo");
+
+        const sesi = absensiDB.find((a) => a.tanggal === tgl);
+
+        document.getElementById("materiLatihan").value = sesi?.materi || "Kihon";
+        document.getElementById("catatanLatihan").value = sesi?.catatan || "";
+        infoEl.innerText = sesi
+          ? `Data absensi tanggal ${tgl} sudah tersimpan. Anda dapat memperbaruinya.`
+          : `Belum ada data tersimpan untuk tanggal ${tgl}.`;
+
+        container.innerHTML = "";
+
+        if (atletList.length === 0) {
+          container.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-slate-500">Belum ada atlet terdaftar. Tambahkan di tab Data Atlet.</td></tr>`;
+          return;
+        }
+
+        atletList.forEach((atlet) => {
+          // Default Alpa jika sesi belum tersimpan agar hasil Scan QR terlihat jelas
+          const statusVal = sesi?.records?.[atlet.id] || "Alpa";
+          const tr = document.createElement("tr");
+          tr.id = `row_atlet_${atlet.id}`;
+          tr.className = "hover:bg-slate-50/70 transition";
+          tr.innerHTML = `
+            <td class="p-3.5 font-semibold text-slate-900">${escapeHTML(atlet.nama)}</td>
+            <td class="p-3.5"><span class="text-xs bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-md font-medium">${escapeHTML(atlet.sabuk)}</span></td>
+            <td class="p-3.5 text-slate-600 text-xs">${escapeHTML(atlet.kategori)}</td>
+            <td class="p-3.5 text-center">
+              <div class="inline-flex flex-wrap justify-center gap-1.5 text-xs font-semibold">
+                ${["Hadir", "Izin", "Sakit", "Alpa"]
+                  .map((st) => {
+                    const colors = {
+                      Hadir: "peer-checked:bg-emerald-600",
+                      Izin: "peer-checked:bg-amber-500",
+                      Sakit: "peer-checked:bg-sky-500",
+                      Alpa: "peer-checked:bg-rose-600",
+                    };
+                    return `
+                      <label class="cursor-pointer">
+                        <input type="radio" name="status_${atlet.id}" value="${st}" ${statusVal === st ? "checked" : ""} class="peer hidden">
+                        <span class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 ${colors[st]} peer-checked:text-white transition inline-block">${st}</span>
+                      </label>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </td>
+          `;
+          container.appendChild(tr);
+        });
+      }
+
+      function tandaiSemuaHadir() {
+        document.querySelectorAll('#listAbsensi input[value="Hadir"]').forEach((r) => (r.checked = true));
+      }
+
+      function simpanAbsensi(silent = false) {
+        const tgl = document.getElementById("tglAbsensi").value;
+        if (!tgl) {
+          if (!silent) showModal("Gagal", "Pilih tanggal latihan terlebih dahulu!", true);
+          return;
+        }
+
+        const atletList = getAtletDB();
+        if (atletList.length === 0) {
+          if (!silent) showModal("Gagal", "Belum ada data atlet untuk diabsen.", true);
+          return;
+        }
+
+        const records = {};
+        atletList.forEach((atlet) => {
+          const checked = document.querySelector(`input[name="status_${atlet.id}"]:checked`);
+          records[atlet.id] = checked ? checked.value : "Alpa";
+        });
+
+        const materi = document.getElementById("materiLatihan").value;
+        const catatan = document.getElementById("catatanLatihan").value.trim();
+
+        const absensiDB = getAbsensiDB();
+        const idx = absensiDB.findIndex((a) => a.tanggal === tgl);
+        const payload = { tanggal: tgl, materi, catatan, records };
+
+        if (idx !== -1) {
+          absensiDB[idx] = payload;
+        } else {
+          absensiDB.push(payload);
+        }
+
+        absensiDB.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+        saveAbsensiDB(absensiDB);
+
+        if (!silent) {
+          showModal("Berhasil", `Absensi tanggal ${tgl} (${materi}) berhasil disimpan!`);
+          renderAll();
+        } else {
+          renderRekap();
+          document.getElementById("statusSesiInfo").innerText = `Data absensi tanggal ${tgl} otomatis tersimpan via QR.`;
+        }
+      }
+
+      // SCANNER QR FUNCTIONS
+      async function bukaScannerQR() {
+        const tgl = document.getElementById("tglAbsensi").value;
+        if (!tgl) {
+          showModal("Gagal", "Pilih tanggal latihan terlebih dahulu!", true);
+          return;
+        }
+        document.getElementById("scannerDateBadge").innerText = `Sesi Tanggal: ${tgl}`;
+        const fb = document.getElementById("scanFeedback");
+        fb.classList.add("hidden");
+        document.getElementById("modalScanner").classList.remove("hidden");
+
+        if (typeof Html5Qrcode === "undefined") {
+          tampilkanFeedbackScan("Library scanner belum termuat. Pastikan koneksi internet aktif.", true);
+          return;
+        }
+
+        try {
+          html5QrScanner = new Html5Qrcode("qrReader");
+          await html5QrScanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 220, height: 220 } },
+            (decodedText) => prosesHasilScanQR(decodedText),
+            () => {}
+          );
+          isScannerRunning = true;
+        } catch (err) {
+          isScannerRunning = false;
+          document.getElementById("qrReader").innerHTML = `
+            <div class="p-6 text-center text-slate-300 space-y-2">
+              <i class="fa-solid fa-camera-slash text-2xl text-hikari-pink"></i>
+              <p class="font-semibold text-white">Kamera tidak dapat diakses</p>
+              <p class="text-[11px]">Pastikan izin kamera diaktifkan (atau buka via HTTPS/localhost). Anda tetap bisa menggunakan tombol <strong>Scan dari Gambar QR</strong> di bawah.</p>
+            </div>
+          `;
+        }
+      }
+
+      async function tutupScannerQR() {
+        if (html5QrScanner && isScannerRunning) {
+          try {
+            await html5QrScanner.stop();
+            await html5QrScanner.clear();
+          } catch {}
+        }
+        isScannerRunning = false;
+        html5QrScanner = null;
+        document.getElementById("qrReader").innerHTML = "";
+        closeModal("modalScanner");
+      }
+
+      async function scanDariGambar(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        try {
+          if (html5QrScanner && isScannerRunning) {
+            await html5QrScanner.stop();
+            isScannerRunning = false;
+          }
+          const tempScanner = new Html5Qrcode("qrReader");
+          const decodedText = await tempScanner.scanFile(file, true);
+          prosesHasilScanQR(decodedText);
+        } catch {
+          playBeep(false);
+          tampilkanFeedbackScan("QR Code tidak terdeteksi pada gambar tersebut.", true);
+        }
+        event.target.value = "";
+      }
+
+      function prosesHasilScanQR(decodedText) {
+        const now = Date.now();
+        // Cooldown 2 detik untuk QR yang sama agar tidak spam
+        if (decodedText === lastScanTracker.code && now - lastScanTracker.time < 2000) {
+          return;
+        }
+        lastScanTracker = { code: decodedText, time: now };
+
+        if (!decodedText.startsWith(QR_PREFIX)) {
+          playBeep(false);
+          tampilkanFeedbackScan("QR tidak valid! Bukan Kartu QR Hikari Karate Club.", true);
+          return;
+        }
+
+        const atletId = Number(decodedText.replace(QR_PREFIX, "").trim());
+        const atlet = getAtletDB().find((a) => a.id === atletId);
+
+        if (!atlet) {
+          playBeep(false);
+          tampilkanFeedbackScan(`Atlet dengan ID #${atletId} tidak ditemukan di database.`, true);
+          return;
+        }
+
+        const radioHadir = document.querySelector(`input[name="status_${atlet.id}"][value="Hadir"]`);
+        if (radioHadir) {
+          radioHadir.checked = true;
+          simpanAbsensi(true); // Auto-save ke localStorage
+          playBeep(true);
+          tampilkanFeedbackScan(`${atlet.nama} (${atlet.sabuk}) — Berhasil ditandai HADIR!`, false);
+
+          // Highlight baris atlet sementara
+          const row = document.getElementById(`row_atlet_${atlet.id}`);
+          if (row) {
+            row.classList.add("bg-emerald-50");
+            setTimeout(() => row.classList.remove("bg-emerald-50"), 2500);
+          }
+        }
+      }
+
+      function tampilkanFeedbackScan(pesan, isError) {
+        const fb = document.getElementById("scanFeedback");
+        fb.classList.remove("hidden");
+        if (isError) {
+          fb.className = "p-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 bg-red-50 text-red-700 border border-red-200";
+          fb.innerHTML = `<i class="fa-solid fa-circle-xmark text-base"></i> <span>${escapeHTML(pesan)}</span>`;
+        } else {
+          fb.className = "p-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2.5 bg-emerald-50 text-emerald-700 border border-emerald-200";
+          fb.innerHTML = `<i class="fa-solid fa-circle-check text-base"></i> <span>${escapeHTML(pesan)}</span>`;
+        }
+      }
+
+      // ==========================================
+      // 2. MANAJEMEN ATLET & GENERATOR KARTU QR
+      // ==========================================
+      function renderDaftarAtlet() {
+        const atletList = getAtletDB();
+        const keyword = (document.getElementById("searchAtlet")?.value || "").toLowerCase();
+        const filtered = atletList.filter(
+          (a) =>
+            a.nama.toLowerCase().includes(keyword) ||
+            a.sabuk.toLowerCase().includes(keyword) ||
+            a.kategori.toLowerCase().includes(keyword)
+        );
+
+        document.getElementById("totalAtletBadge").innerText = `${atletList.length} Atlet`;
+        const container = document.getElementById("listAtlet");
+        container.innerHTML = "";
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-slate-500">Data atlet tidak ditemukan.</td></tr>`;
+          return;
+        }
+
+        filtered.forEach((atlet) => {
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-slate-50/70 transition";
+          tr.innerHTML = `
+            <td class="p-3.5 font-semibold text-slate-900">${escapeHTML(atlet.nama)}</td>
+            <td class="p-3.5 text-xs"><span class="bg-slate-100 border border-slate-200 px-2 py-1 rounded">${escapeHTML(atlet.sabuk)}</span></td>
+            <td class="p-3.5 text-xs text-slate-600">${escapeHTML(atlet.kategori)}</td>
+            <td class="p-3.5 text-center whitespace-nowrap">
+              <button onclick="tampilkanKartuQR(${atlet.id})" class="text-hikari-magenta hover:text-pink-800 text-xs font-semibold px-2.5 py-1 bg-hikari-soft hover:bg-pink-100 border border-pink-200 rounded-lg cursor-pointer mr-1" title="Lihat & Unduh Kartu QR">
+                <i class="fa-solid fa-qrcode"></i> QR
+              </button>
+              <button onclick="mulaiEditAtlet(${atlet.id})" class="text-sky-600 hover:text-sky-800 text-xs font-semibold px-2.5 py-1 bg-sky-50 hover:bg-sky-100 rounded-lg cursor-pointer mr-1">
+                <i class="fa-solid fa-pen-to-square"></i> Edit
+              </button>
+              <button onclick="konfirmasiHapusAtlet(${atlet.id})" class="text-rose-600 hover:text-rose-800 text-xs font-semibold px-2.5 py-1 bg-rose-50 hover:bg-rose-100 rounded-lg cursor-pointer">
+                <i class="fa-solid fa-trash"></i> Hapus
+              </button>
+            </td>
+          `;
+          container.appendChild(tr);
+        });
+      }
+
+      function tampilkanKartuQR(id) {
+        const atlet = getAtletDB().find((a) => a.id === id);
+        if (!atlet) return;
+        currentQRAtlet = atlet;
+
+        const qrBox = document.getElementById("qrCodeBox");
+        qrBox.innerHTML = "";
+        const payload = `${QR_PREFIX}${atlet.id}`;
+
+        new QRCode(qrBox, {
+          text: payload,
+          width: 180,
+          height: 180,
+          colorDark: "#0F172A",
+          colorLight: "#FFFFFF",
+          correctLevel: QRCode.CorrectLevel.H,
+        });
+
+        document.getElementById("qrNamaAtlet").innerText = atlet.nama;
+        document.getElementById("qrDetailAtlet").innerText = `${atlet.sabuk} • ${atlet.kategori}`;
+        document.getElementById("qrKodeAtlet").innerText = `ID: #${atlet.id}`;
+        document.getElementById("modalKartuQR").classList.remove("hidden");
+      }
+
+      function downloadKartuQR() {
+        if (!currentQRAtlet) return;
+        const qrCanvas = document.querySelector("#qrCodeBox canvas");
+        const qrImg = document.querySelector("#qrCodeBox img");
+        const source = qrCanvas || qrImg;
+        if (!source) return;
+
+        // Gambar Kartu Anggota PNG rapi di Canvas
+        const canvas = document.createElement("canvas");
+        canvas.width = 400;
+        canvas.height = 540;
+        const ctx = canvas.getContext("2d");
+
+        // Background putih
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Header Dark Slate
+        ctx.fillStyle = "#0F172A";
+        ctx.fillRect(0, 0, canvas.width, 105);
+
+        // Garis aksen Pink
+        ctx.fillStyle = "#EC4899";
+        ctx.fillRect(0, 105, canvas.width, 6);
+
+        // Teks Header
+        ctx.fillStyle = "#EC4899";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("KARTU ABSENSI RESMI", 200, 38);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 24px sans-serif";
+        ctx.fillText("HIKARI KARATE CLUB", 200, 74);
+
+        // Bingkai QR
+        ctx.strokeStyle = "#E2E8F0";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(85, 135, 230, 230);
+        ctx.drawImage(source, 100, 150, 200, 200);
+
+        // Detail Atlet
+        ctx.fillStyle = "#0F172A";
+        ctx.font = "bold 22px sans-serif";
+        ctx.fillText(currentQRAtlet.nama, 200, 405);
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "14px sans-serif";
+        ctx.fillText(`${currentQRAtlet.sabuk}  •  ${currentQRAtlet.kategori}`, 200, 434);
+
+        // Badge ID
+        ctx.fillStyle = "#FDF2F8";
+        ctx.fillRect(140, 452, 120, 28);
+        ctx.fillStyle = "#DB2777";
+        ctx.font = "bold 13px monospace";
+        ctx.fillText(`ID: #${currentQRAtlet.id}`, 200, 471);
+
+        // Footer kecil
+        ctx.fillStyle = "#94A3B8";
+        ctx.font = "11px sans-serif";
+        ctx.fillText("Tunjukkan kartu ini kepada Pelatih saat latihan", 200, 515);
+
+        const link = document.createElement("a");
+        const safeName = currentQRAtlet.nama.replace(/[^a-zA-Z0-9]/g, "_");
+        link.download = `Kartu_QR_${safeName}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      }
+
+      function simpanAtlet(e) {
+        e.preventDefault();
+        const editId = document.getElementById("editAtletId").value;
+        const nama = document.getElementById("namaAtlet").value.trim();
+        const sabuk = document.getElementById("sabukAtlet").value;
+        const kategori = document.getElementById("kategoriAtlet").value;
+
+        if (!nama) return;
+
+        const atletList = getAtletDB();
+        if (editId) {
+          const idx = atletList.findIndex((a) => a.id === Number(editId));
+          if (idx !== -1) {
+            atletList[idx] = { ...atletList[idx], nama, sabuk, kategori };
+            saveAtletDB(atletList);
+            showModal("Berhasil", `Data atlet ${nama} berhasil diperbarui!`);
+          }
+        } else {
+          atletList.push({ id: Date.now(), nama, sabuk, kategori });
+          saveAtletDB(atletList);
+          showModal("Berhasil", `Atlet ${nama} berhasil ditambahkan! Klik tombol QR untuk mengunduh kartunya.`);
+        }
+
+        resetFormAtlet();
+        renderAll();
+      }
+
+      function mulaiEditAtlet(id) {
+        const atlet = getAtletDB().find((a) => a.id === id);
+        if (!atlet) return;
+
+        document.getElementById("editAtletId").value = atlet.id;
+        document.getElementById("namaAtlet").value = atlet.nama;
+        document.getElementById("sabukAtlet").value = atlet.sabuk;
+        document.getElementById("kategoriAtlet").value = atlet.kategori;
+
+        document.getElementById("formAtletTitle").innerHTML = `<i class="fa-solid fa-user-pen text-sky-600"></i> Edit Data Atlet`;
+        document.getElementById("btnSubmitAtlet").innerText = "Simpan Perubahan";
+        document.getElementById("btnBatalEdit").classList.remove("hidden");
+        document.getElementById("namaAtlet").focus();
+      }
+
+      function resetFormAtlet() {
+        document.getElementById("formAtlet").reset();
+        document.getElementById("editAtletId").value = "";
+        document.getElementById("formAtletTitle").innerHTML = `<i class="fa-solid fa-user-plus text-hikari-pink"></i> Tambah Atlet Baru`;
+        document.getElementById("btnSubmitAtlet").innerText = "Tambah Atlet";
+        document.getElementById("btnBatalEdit").classList.add("hidden");
+      }
+
+      function konfirmasiHapusAtlet(id) {
+        const atlet = getAtletDB().find((a) => a.id === id);
+        if (!atlet) return;
+
+        document.getElementById("confirmMessage").innerText = `Apakah Anda yakin ingin menghapus "${atlet.nama}" dari daftar atlet?`;
+        const btn = document.getElementById("btnConfirmDelete");
+        btn.onclick = () => {
+          const updated = getAtletDB().filter((a) => a.id !== id);
+          saveAtletDB(updated);
+          closeModal("modalConfirm");
+          renderAll();
+          showModal("Informasi", `Data atlet "${atlet.nama}" telah dihapus.`);
+        };
+        document.getElementById("modalConfirm").classList.remove("hidden");
+      }
+
+      function importAtletCSV(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const lines = e.target.result.split(/\r?\n/).filter((l) => l.trim() !== "");
+            if (lines.length < 2) throw new Error("CSV kosong");
+            const imported = [];
+            for (let i = 1; i < lines.length; i++) {
+              const cols = lines[i].split(",").map((c) => c.replace(/^"|"$/g, "").trim());
+              if (cols.length >= 4 && cols[1]) {
+                imported.push({
+                  id: Number(cols[0]) || Date.now() + i,
+                  nama: cols[1],
+                  sabuk: cols[2] || "Putih (Kyu 10)",
+                  kategori: cols[3] || "Kata",
+                });
+              }
+            }
+            if (imported.length === 0) throw new Error("Tidak ada baris valid");
+            saveAtletDB(imported);
+            renderAll();
+            showModal("Berhasil", `${imported.length} data atlet berhasil diimpor dari CSV!`);
+          } catch {
+            showModal("Gagal", "Format CSV tidak sesuai. Gunakan template data_atlet.csv.", true);
+          }
+          event.target.value = "";
+        };
+        reader.readAsText(file);
+      }
+
+      // ==========================================
+      // 3. REKAP KEHADIRAN, UKT & RIWAYAT SESI
+      // ==========================================
+      function getFilteredAbsensi() {
+        const filterBulan = document.getElementById("filterBulan")?.value;
+        const absensiDB = getAbsensiDB();
+        if (!filterBulan) return absensiDB;
+        return absensiDB.filter((a) => a.tanggal.startsWith(filterBulan));
+      }
+
+      function renderRekap() {
+        const atletList = getAtletDB();
+        const absensiDB = getFilteredAbsensi();
+        const container = document.getElementById("listRekap");
+        container.innerHTML = "";
+
+        if (atletList.length === 0) {
+          container.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-500">Tidak ada data untuk direkap.</td></tr>`;
+        } else {
+          atletList.forEach((atlet) => {
+            let hadir = 0, izin = 0, sakit = 0, alpa = 0;
+
+            absensiDB.forEach((a) => {
+              const st = a.records?.[atlet.id];
+              if (st === "Hadir") hadir++;
+              else if (st === "Izin") izin++;
+              else if (st === "Sakit") sakit++;
+              else if (st === "Alpa") alpa++;
+            });
+
+            const total = hadir + izin + sakit + alpa;
+            const persen = total > 0 ? Math.round((hadir / total) * 100) : 0;
+            const layak = total > 0 && persen >= 75;
+
+            const tr = document.createElement("tr");
+            tr.className = "hover:bg-slate-50/70 transition";
+            tr.innerHTML = `
+              <td class="p-3.5 font-semibold text-slate-900">
+                ${escapeHTML(atlet.nama)}
+                <div class="text-[11px] font-normal text-slate-500">${escapeHTML(atlet.sabuk)}</div>
+              </td>
+              <td class="p-3.5 text-center text-emerald-600 font-bold">${hadir}</td>
+              <td class="p-3.5 text-center text-amber-600 font-bold">${izin}</td>
+              <td class="p-3.5 text-center text-sky-600 font-bold">${sakit}</td>
+              <td class="p-3.5 text-center text-rose-600 font-bold">${alpa}</td>
+              <td class="p-3.5 text-center">
+                <div class="flex flex-col items-center gap-1">
+                  <span class="font-bold text-xs ${persen >= 75 ? "text-emerald-600" : "text-rose-600"}">${persen}%</span>
+                  <div class="w-20 bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                    <div class="h-full ${persen >= 75 ? "bg-emerald-500" : "bg-rose-500"}" style="width: ${persen}%"></div>
+                  </div>
+                </div>
+              </td>
+              <td class="p-3.5 text-center">
+                ${
+                  total === 0
+                    ? `<span class="text-xs bg-slate-100 text-slate-500 px-2.5 py-1 rounded-full font-medium">Belum Ada Data</span>`
+                    : layak
+                    ? `<span class="text-xs bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full font-bold">Layak UKT</span>`
+                    : `<span class="text-xs bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full font-bold">Belum Layak</span>`
+                }
+              </td>
+            `;
+            container.appendChild(tr);
+          });
+        }
+
+        renderRiwayatSesi(absensiDB);
+      }
+
+      function renderRiwayatSesi(absensiList) {
+        const container = document.getElementById("listRiwayatSesi");
+        container.innerHTML = "";
+
+        if (absensiList.length === 0) {
+          container.innerHTML = `<p class="text-sm text-slate-500 col-span-full">Belum ada riwayat sesi latihan pada periode ini.</p>`;
+          return;
+        }
+
+        absensiList.forEach((sesi) => {
+          const totalHadir = Object.values(sesi.records || {}).filter((v) => v === "Hadir").length;
+          const card = document.createElement("div");
+          card.className = "p-4 rounded-xl border border-slate-200 bg-slate-50 hover:border-hikari-pink/50 transition flex flex-col justify-between gap-2";
+          card.innerHTML = `
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <span class="font-bold text-slate-900 text-sm">${escapeHTML(sesi.tanggal)}</span>
+                <span class="text-[11px] font-semibold bg-hikari-soft text-hikari-magenta px-2 py-0.5 rounded-full border border-pink-200">${escapeHTML(sesi.materi || "Umum")}</span>
+              </div>
+              <p class="text-xs text-slate-600 line-clamp-2">${escapeHTML(sesi.catatan || "Tidak ada catatan sesi.")}</p>
+            </div>
+            <div class="flex justify-between items-center pt-2 border-t border-slate-200/80 text-xs">
+              <span class="text-emerald-700 font-semibold"><i class="fa-solid fa-user-check"></i> ${totalHadir} Hadir</span>
+              <button onclick="bukaSesiTanggal('${escapeHTML(sesi.tanggal)}')" class="text-hikari-magenta hover:underline font-semibold cursor-pointer">
+                Edit Sesi &rarr;
+              </button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+
+      function bukaSesiTanggal(tanggal) {
+        document.getElementById("tglAbsensi").value = tanggal;
+        switchTab("absensi");
+      }
+
+      // EXPORT & BACKUP
+      function exportCSV() {
+        const atletList = getAtletDB();
+        const absensiDB = getFilteredAbsensi();
+        const bulan = document.getElementById("filterBulan")?.value || "Semua_Periode";
+
+        let csv = "Nama Atlet,Sabuk,Kategori,Hadir,Izin,Sakit,Alpa,Persentase (%),Status UKT\n";
+        atletList.forEach((atlet) => {
+          let h = 0, i = 0, s = 0, a = 0;
+          absensiDB.forEach((row) => {
+            const st = row.records?.[atlet.id];
+            if (st === "Hadir") h++;
+            else if (st === "Izin") i++;
+            else if (st === "Sakit") s++;
+            else if (st === "Alpa") a++;
+          });
+          const total = h + i + s + a;
+          const persen = total > 0 ? Math.round((h / total) * 100) : 0;
+          const status = total === 0 ? "Belum Ada Data" : persen >= 75 ? "Layak UKT" : "Belum Layak";
+          csv += `"${atlet.nama}","${atlet.sabuk}","${atlet.kategori}",${h},${i},${s},${a},${persen}%,"${status}"\n`;
+        });
+
+        downloadFile(csv, `Rekap_Absensi_Hikari_Karate_Club_${bulan}.csv`, "text/csv;charset=utf-8;");
+      }
+
+      function exportLogCSV() {
+        const atletMap = {};
+        getAtletDB().forEach((a) => (atletMap[a.id] = a.nama));
+        const absensiDB = getFilteredAbsensi();
+        const bulan = document.getElementById("filterBulan")?.value || "Semua_Periode";
+
+        let csv = "Tanggal,Materi Latihan,ID Atlet,Nama Atlet,Status Kehadiran,Catatan Sesi\n";
+        absensiDB.forEach((sesi) => {
+          Object.entries(sesi.records || {}).forEach(([id, status]) => {
+            const nama = atletMap[id] || `Atlet #${id}`;
+            csv += `"${sesi.tanggal}","${sesi.materi || "Umum"}",${id},"${nama}","${status}","${(sesi.catatan || "").replace(/"/g, '""')}"\n`;
+          });
+        });
+
+        downloadFile(csv, `Log_Absensi_Hikari_Karate_Club_${bulan}.csv`, "text/csv;charset=utf-8;");
+      }
+
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function backupJSON() {
+        const data = {
+          app: "HIKARI KARATE CLUB",
+          exportedAt: new Date().toISOString(),
+          atlet: getAtletDB(),
+          absensi: getAbsensiDB(),
+        };
+        downloadFile(JSON.stringify(data, null, 2), `Backup_Hikari_Karate_${getLocalToday()}.json`, "application/json");
+      }
+
+      function restoreJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!Array.isArray(parsed.atlet) || !Array.isArray(parsed.absensi)) {
+              throw new Error("Format tidak valid");
+            }
+            saveAtletDB(parsed.atlet);
+            saveAbsensiDB(parsed.absensi);
+            renderAll();
+            showModal("Berhasil", "Data backup berhasil dipulihkan!");
+          } catch {
+            showModal("Gagal", "File backup tidak valid atau rusak.", true);
+          }
+          event.target.value = "";
+        };
+        reader.readAsText(file);
+      }
+
+      function bukaModalPinReset() {
+        document.getElementById("inputPinAdmin").value = "";
+        document.getElementById("modalPin").classList.remove("hidden");
+        document.getElementById("inputPinAdmin").focus();
+      }
+
+      function eksekusiResetDatabase() {
+        const pin = document.getElementById("inputPinAdmin").value;
+        closeModal("modalPin");
+
+        if (pin === ADMIN_PIN) {
+          localStorage.removeItem("hikari_atlet");
+          localStorage.removeItem("hikari_absensi");
+          saveAtletDB(defaultAtlet);
+          renderAll();
+          showModal("Berhasil", "Database berhasil direset kembali ke data awal.");
+        } else {
+          showModal("Akses Ditolak", "PIN Admin yang dimasukkan salah!", true);
+        }
+      }
+    </script>
+  </body>
+</html>
